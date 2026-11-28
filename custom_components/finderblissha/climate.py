@@ -29,7 +29,10 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .const import DOMAIN
-from .pyfinderbliss.device_parser import normalize_schedule_days, schedule_set_point_value
+from .pyfinderbliss.device_parser import (
+    matching_schedule_name,
+    schedule_set_point_value,
+)
 from .pyfinderbliss.pyfinderbliss_wrapper import BlissDevice, PyFinderBlissAPI, commanded_mode
 from .pyfinderbliss.schedule import ScheduleError, build_schedule_days
 
@@ -310,11 +313,7 @@ class FinderBlissClimate(CoordinatorEntity, ClimateEntity):
         schedules = getattr(dev, "schedules_parsed", [])
         current_auto = self._device_value("automatic_schedule", {})
         if schedules and current_auto:
-            current_days = normalize_schedule_days(current_auto.get("days", []))
-            for sched in schedules:
-                preset_days = normalize_schedule_days(sched.get("days", []))
-                if current_days == preset_days:
-                    return sched.get("name")
+            return matching_schedule_name(current_auto.get("days", []), schedules)
         return None
 
     @property

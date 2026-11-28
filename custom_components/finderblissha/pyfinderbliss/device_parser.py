@@ -96,6 +96,22 @@ def normalize_schedule_days(days: list) -> list:
     return normalized
 
 
+def matching_schedule_name(days: list, schedules: list) -> str | None:
+    """Return the name of the preset whose days match the active schedule."""
+    normalized_days = normalize_schedule_days(days)
+    for schedule in schedules or []:
+        if not isinstance(schedule, dict):
+            continue
+        name = schedule.get("name")
+        if (
+            isinstance(name, str)
+            and name
+            and normalized_days == normalize_schedule_days(schedule.get("days", []))
+        ):
+            return name
+    return None
+
+
 
 # ----------------- MAIN DEVICE PARSER -----------------
 def parse_device(device: dict) -> dict:

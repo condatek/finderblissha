@@ -5,13 +5,13 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from homeassistant.components.climate import HVACMode
+from homeassistant.components.climate import ClimateEntityFeature, HVACMode
 
 from custom_components.finderblissha.climate import FinderBlissClimate
 from custom_components.finderblissha.pyfinderbliss.device_parser import parse_device_data
 from custom_components.finderblissha.pyfinderbliss.pyfinderbliss_wrapper import BlissDevice
 
-from .conftest import bliss1_device, bliss2_device
+from .conftest import APP_DAYS, APP_DAYS_BLISS2, bliss1_device, bliss2_device
 
 
 def climate_for(raw):
@@ -79,3 +79,23 @@ def test_auto_target_uses_schedule_while_hardware_still_reports_off():
     measures["mode"] = 0
     raw["measures"] = json.dumps(measures)
     assert climate_for(raw).target_temperature == 17.5
+
+
+@pytest.mark.parametrize(
+    "active_days,preset_days",
+    [
+        (APP_DAYS_BLISS2, APP_DAYS),
+        (APP_DAYS, APP_DAYS_BLISS2),
+    ],
+)
+def test_bliss2_preset_matches_equivalent_schedule_payload_formats(
+    active_days, preset_days
+):
+    raw = bliss2_device(mode="AUTO", days=active_days)
+    raw["schedules"] = json.dumps([{"name": "Home", "days": preset_days}])
+
+    entity = climate_for(raw)
+
+    assert entity.supported_features & ClimateEntityFeature.PRESET_MODE
+    assert entity.preset_modes == ["Home"]
+    assert entity.preset_mode == "Home"
