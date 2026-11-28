@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.5.21
+
+* **BLISS2 schedule presets:** recognize equivalent named and active schedules when set points use bare or object-shaped payloads, with regression coverage for both directions.
+* **Integration diagnostics:** expose coordinator health and redacted device schedule formats and preset matches to help troubleshoot unavailable schedules.
+
 ## v0.5.20
 
 * **Home Assistant Marketplace** installation instructions and thermostat category metadata for the shared Marketplace and HACS catalog.
