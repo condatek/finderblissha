@@ -148,7 +148,8 @@ class FinderBlissClimate(CoordinatorEntity, ClimateEntity):
 
     _attr_has_entity_name = True
     _attr_name = "Thermostat"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_temperature_unit = _attr_native_temperature_unit
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT, HVACMode.COOL, HVACMode.AUTO]
     _attr_min_temp = 5.0
     _attr_max_temp = 35.0
@@ -236,13 +237,15 @@ class FinderBlissClimate(CoordinatorEntity, ClimateEntity):
     # --- Properties ---
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         dev = self._find_device()
         temp = getattr(dev, "temperature", None)
         return float(temp) if temp not in (None, "N/A") else None
 
+    current_temperature = native_current_temperature
+
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         dev = self._find_device()
         if dev is None:
             return None
@@ -270,6 +273,8 @@ class FinderBlissClimate(CoordinatorEntity, ClimateEntity):
             return float(set_point_raw)
         except (ValueError, TypeError):
             return None
+
+    target_temperature = native_target_temperature
 
     @property
     def hvac_mode(self) -> HVACMode:
